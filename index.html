@@ -88,6 +88,12 @@
             margin: 25px 0 15px 0;
         }
         
+        h4 {
+            color: #34495e;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+        
         p {
             margin-bottom: 15px;
             text-align: justify;
@@ -145,6 +151,12 @@
             font-family: 'Courier New', monospace;
             overflow-x: auto;
             border-radius: 5px;
+        }
+        
+        .code-block pre {
+            margin: 0;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
         }
         
         ul, ol {
@@ -442,8 +454,7 @@
                     <li><strong>Direcciones propias de la organización:</strong> Ningún paquete externo debe tener como origen IPs internas</li>
                 </ul>
                 
-                <div class="code-block">
-! Ejemplo de ACL de Ingress Filtering en Cisco IOS
+                <div class="code-block"><pre>! Ejemplo de ACL de Ingress Filtering en Cisco IOS
 ! Bloquear direcciones falsificadas comunes
 access-list 100 deny ip 127.0.0.0 0.255.255.255 any log
 access-list 100 deny ip 10.0.0.0 0.255.255.255 any log
@@ -463,8 +474,7 @@ access-list 100 permit ip any any
 ! Aplicar a interfaz externa (entrada)
 interface GigabitEthernet0/0
  description WAN Interface
- ip access-group 100 in
-                </div>
+ ip access-group 100 in</pre></div>
                 
                 <h3>Filtrado de Salida (Egress Filtering)</h3>
                 
@@ -479,8 +489,7 @@ interface GigabitEthernet0/0
                     <li>Facilita el troubleshooting al garantizar que el tráfico saliente es rastreable</li>
                 </ul>
                 
-                <div class="code-block">
-! Ejemplo de ACL de Egress Filtering
+                <div class="code-block"><pre>! Ejemplo de ACL de Egress Filtering
 ! Solo permitir tráfico con IPs de origen válidas de nuestra red
 access-list 101 permit ip 203.0.113.0 0.0.0.255 any
 access-list 101 deny ip any any log
@@ -488,8 +497,7 @@ access-list 101 deny ip any any log
 ! Aplicar a interfaz externa (salida)
 interface GigabitEthernet0/0
  description WAN Interface
- ip access-group 101 out
-                </div>
+ ip access-group 101 out</pre></div>
                 
                 <h3>Listas de Control de Acceso (ACL) Avanzadas</h3>
                 
@@ -498,8 +506,7 @@ interface GigabitEthernet0/0
                 <p><strong>ACL Reflexivas:</strong></p>
                 <p>Permiten filtrado basado en sesiones de capa superior, similar a firewalls stateful. Automáticamente generan entradas temporales para permitir tráfico de retorno correspondiente a sesiones iniciadas desde dentro. Se usan típicamente para permitir tráfico saliente mientras limitan estrictamente el tráfico entrante no solicitado.</p>
                 
-                <div class="code-block">
-! Ejemplo de ACL Reflexiva
+                <div class="code-block"><pre>! Ejemplo de ACL Reflexiva
 ip access-list extended OUTBOUND
  permit tcp any any reflect TCP-TRAFFIC
  permit udp any any reflect UDP-TRAFFIC
@@ -513,22 +520,19 @@ ip access-list extended INBOUND
 
 interface GigabitEthernet0/1
  ip access-group OUTBOUND out
- ip access-group INBOUND in
-                </div>
+ ip access-group INBOUND in</pre></div>
                 
                 <p><strong>Filtrado de Fragmentos:</strong></p>
-                <p>Proporciona protección adicional contra ataques DoS que explotan fragmentación. La palabra clave "fragments" en ACL permite comportamiento especializado para fragmentos no iniciales (Fragment Offset > 0). Bloquear fragmentos no iniciales previene muchos ataques de evasión, aunque puede afectar sesiones legítimas que requieren fragmentación.</p>
+                <p>Proporciona protección adicional contra ataques DoS que explotan fragmentación. La palabra clave "fragments" en ACL permite comportamiento especializado para fragmentos no iniciales (Fragment Offset &gt; 0). Bloquear fragmentos no iniciales previene muchos ataques de evasión, aunque puede afectar sesiones legítimas que requieren fragmentación.</p>
                 
-                <div class="code-block">
-! Filtrado de fragmentos para protección de infraestructura
+                <div class="code-block"><pre>! Filtrado de fragmentos para protección de infraestructura
 access-list 110 deny tcp any 203.0.113.0 0.0.0.255 fragments log
 access-list 110 deny udp any 203.0.113.0 0.0.0.255 fragments log
 access-list 110 deny icmp any 203.0.113.0 0.0.0.255 fragments log
 ! Continuar con reglas normales...
 access-list 110 permit tcp any 203.0.113.0 0.0.0.255 established
 access-list 110 permit icmp any 203.0.113.0 0.0.0.255 echo-reply
-access-list 110 deny ip any any log
-                </div>
+access-list 110 deny ip any any log</pre></div>
                 
                 <h3>Firewalls Stateful</h3>
                 
@@ -549,24 +553,20 @@ access-list 110 deny ip any any log
                 
                 <p><strong>OSPF Authentication:</strong></p>
                 
-                <div class="code-block">
-! Autenticación MD5 en OSPF
+                <div class="code-block"><pre>! Autenticación MD5 en OSPF
 interface GigabitEthernet0/0
  ip ospf message-digest-key 1 md5 SecurePassword123
  ip ospf authentication message-digest
 
 router ospf 1
- area 0 authentication message-digest
-                </div>
+ area 0 authentication message-digest</pre></div>
                 
                 <p><strong>BGP Authentication:</strong></p>
                 
-                <div class="code-block">
-! Autenticación MD5 en BGP
+                <div class="code-block"><pre>! Autenticación MD5 en BGP
 router bgp 65001
  neighbor 203.0.113.2 remote-as 65002
- neighbor 203.0.113.2 password SecureBGPpass456
-                </div>
+ neighbor 203.0.113.2 password SecureBGPpass456</pre></div>
                 
                 <p><strong>RPKI (Resource Public Key Infrastructure):</strong></p>
                 <p>Sistema de validación criptográfica para BGP que verifica que los Autonomous Systems están autorizados a anunciar rangos IP específicos. Previene route hijacking al validar origen de anuncios BGP mediante certificados digitales. Permite a los routers validar ROAs (Route Origin Authorizations) antes de aceptar rutas.</p>
@@ -581,8 +581,7 @@ router bgp 65001
                     <li><strong>Committed Access Rate (CAR):</strong> En routers Cisco, permite limitar ancho de banda para tipos específicos de tráfico</li>
                 </ul>
                 
-                <div class="code-block">
-! Ejemplo de Rate Limiting para ICMP
+                <div class="code-block"><pre>! Ejemplo de Rate Limiting para ICMP
 access-list 120 permit icmp any any
 
 class-map match-all ICMP-CLASS
@@ -593,8 +592,7 @@ policy-map RATE-LIMIT-ICMP
   police 100000 conform-action transmit exceed-action drop
 
 interface GigabitEthernet0/0
- service-policy input RATE-LIMIT-ICMP
-                </div>
+ service-policy input RATE-LIMIT-ICMP</pre></div>
                 
                 <h3>Técnicas de Detección Avanzadas</h3>
                 
@@ -612,7 +610,7 @@ interface GigabitEthernet0/0
                 <p><strong>NetFlow y Análisis de Flujos:</strong></p>
                 <p>Proporciona visibilidad del tráfico de red mediante recolección de metadatos de flujos. Permite identificar fuentes de ataques DDoS analizando volúmenes de tráfico. Detecta comportamiento anómalo como tráfico desde IPs que no deberían comunicarse. Facilita análisis forense post-incidente con datos históricos de flujos.</p>
                 
-                <h3>Upcall y Anycast para Mitigación DDoS</h3>
+                <h3>Anycast y Scrubbing Centers para Mitigación DDoS</h3>
                 
                 <p><strong>Anycast Routing:</strong></p>
                 <p>Múltiples servidores comparten la misma dirección IP en ubicaciones geográficas distribuidas. El tráfico se enruta automáticamente al servidor más cercano topológicamente. Distribuye carga de ataques DDoS entre múltiples puntos de presencia. Utilizado por grandes CDNs y servicios DNS como Cloudflare, Akamai, y servicios DNS raíz.</p>
@@ -624,8 +622,7 @@ interface GigabitEthernet0/0
                 
                 <p><strong>Protección de Plano de Control:</strong></p>
                 
-                <div class="code-block">
-! Control Plane Policing (CoPP) en Cisco
+                <div class="code-block"><pre>! Control Plane Policing (CoPP) en Cisco
 ! Protege CPU del router de sobrecarga
 access-list 130 permit icmp any any echo
 access-list 130 permit icmp any any echo-reply
@@ -644,8 +641,7 @@ policy-map CONTROL-PLANE-POLICY
   police 500000 conform-action transmit exceed-action drop
 
 control-plane
- service-policy input CONTROL-PLANE-POLICY
-                </div>
+ service-policy input CONTROL-PLANE-POLICY</pre></div>
                 
                 <p><strong>Deshabilitación de Servicios Innecesarios:</strong></p>
                 <ul>
@@ -750,8 +746,7 @@ control-plane
                     <li>Considerado obsoleto en implementaciones modernas; ESP con autenticación es preferido</li>
                 </ul>
                 
-                <div class="code-block">
-Estructura del Encabezado AH:
+                <div class="code-block"><pre>Estructura del Encabezado AH:
 +--------------------------------+
 |  Next Header  |  Payload Len   |
 +--------------------------------+
@@ -763,8 +758,7 @@ Estructura del Encabezado AH:
 +--------------------------------+
 |  Integrity Check Value (ICV)    |
 |         (variable length)       |
-+--------------------------------+
-                </div>
++--------------------------------+</pre></div>
                 
                 <h4>2. Encapsulating Security Payload (ESP) - RFC 4303</h4>
                 
@@ -781,8 +775,7 @@ Estructura del Encabezado AH:
                     <li><strong>Algoritmos AEAD:</strong> Algoritmos de cifrado autenticado como AES-GCM que proporcionan ambos servicios integrados con mejor rendimiento</li>
                 </ul>
                 
-                <div class="code-block">
-Estructura de ESP:
+                <div class="code-block"><pre>Estructura de ESP:
 +--------------------------------+
 |  Security Parameters Index      |
 +--------------------------------+
@@ -799,8 +792,7 @@ Estructura de ESP:
 +---------------+----------------+
 | Authentication Data (optional) |
 |       (variable length)         |
-+--------------------------------+
-                </div>
++--------------------------------+</pre></div>
                 
                 <p><strong>Ventajas de ESP sobre AH:</strong></p>
                 <ul>
@@ -897,14 +889,12 @@ Estructura de ESP:
                     <li>Ambos extremos deben soportar IPsec</li>
                 </ul>
                 
-                <div class="code-block">
-Modo Transporte:
+                <div class="code-block"><pre>Modo Transporte:
 Original: [IP Header][TCP Header][Data]
           
 Con ESP:  [IP Header][ESP Header][TCP Header][Data][ESP Trailer][ESP Auth]
-                     |<---------- Cifrado ----------->|
-          |<-------------- Autenticado --------------->|
-                </div>
+                     |&lt;---------- Cifrado -----------&gt;|
+          |&lt;-------------- Autenticado ---------------&gt;|</pre></div>
                 
                 <h4>Modo Túnel</h4>
                 
@@ -920,14 +910,12 @@ Con ESP:  [IP Header][ESP Header][TCP Header][Data][ESP Trailer][ESP Auth]
                     <li>Esencial para VPNs que conectan redes completas</li>
                 </ul>
                 
-                <div class="code-block">
-Modo Túnel:
+                <div class="code-block"><pre>Modo Túnel:
 Original: [IP Header orig][TCP Header][Data]
           
 Con ESP:  [IP Header new][ESP Header][IP Header orig][TCP Header][Data][ESP Trailer][ESP Auth]
-                         |<------------ Cifrado --------------->|
-          |<----------------- Autenticado ---------------------->|
-                </div>
+                         |&lt;------------ Cifrado ---------------&gt;|
+          |&lt;----------------- Autenticado ----------------------&gt;|</pre></div>
                 
                 <div class="info-box">
                     <h4>Elección de Modo</h4>
@@ -1069,8 +1057,7 @@ Con ESP:  [IP Header new][ESP Header][IP Header orig][TCP Header][Data][ESP Trai
                 <p><strong>VPN Site-to-Site:</strong></p>
                 <p>Conecta redes de oficinas o datacenters remotos sobre Internet. Los routers/firewalls en cada sitio establecen túnel IPsec permanente. Todo el tráfico entre las redes se cifra automáticamente al pasar por el túnel. Proporciona extensión segura de LAN sobre WAN pública.</p>
                 
-                <div class="code-block">
-! Ejemplo configuración IPsec Site-to-Site en Cisco IOS
+                <div class="code-block"><pre>! Ejemplo configuración IPsec Site-to-Site en Cisco IOS
 crypto isakmp policy 10
  encryption aes 256
  hash sha256
@@ -1092,8 +1079,7 @@ crypto map SITE-TO-SITE 10 ipsec-isakmp
  set pfs group14
 
 interface GigabitEthernet0/0
- crypto map SITE-TO-SITE
-                </div>
+ crypto map SITE-TO-SITE</pre></div>
                 
                 <p><strong>VPN de Acceso Remoto:</strong></p>
                 <p>Permite a empleados remotos conectarse de forma segura a la red corporativa. Clientes VPN en laptops/móviles establecen túneles IPsec con gateway corporativo. Proporciona acceso completo a recursos internos como si estuvieran en la oficina. Soporta autenticación robusta mediante certificados digitales o integración con Active Directory.</p>
@@ -1118,14 +1104,12 @@ interface GigabitEthernet0/0
                 <p><strong>Perfect Forward Secrecy (PFS):</strong></p>
                 <p>PFS genera nuevas claves para cada sesión usando intercambio DH adicional. Garantiza que comprometer una clave de sesión no expone otras sesiones. Añade overhead computacional pero mejora significativamente la seguridad. Recomendado para ambientes de alta seguridad.</p>
                 
-                <div class="code-block">
-! Habilitar PFS en crypto map
+                <div class="code-block"><pre>! Habilitar PFS en crypto map
 crypto map SECURE-MAP 10 ipsec-isakmp
  set peer 203.0.113.2
  set transform-set STRONG-SET
  set pfs group14  ! Habilita PFS con grupo DH 14
- match address 100
-                </div>
+ match address 100</pre></div>
                 
                 <h3>IPsec vs SSL/TLS VPN</h3>
                 
@@ -1282,4 +1266,3 @@ crypto map SECURE-MAP 10 ipsec-isakmp
     </script>
 </body>
 </html>
-            
