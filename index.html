@@ -453,28 +453,7 @@
                     <li><strong>240.0.0.0/4 (Reservado):</strong> Rango experimental reservado</li>
                     <li><strong>Direcciones propias de la organización:</strong> Ningún paquete externo debe tener como origen IPs internas</li>
                 </ul>
-                
-                <div class="code-block"><pre>! Ejemplo de ACL de Ingress Filtering en Cisco IOS
-! Bloquear direcciones falsificadas comunes
-access-list 100 deny ip 127.0.0.0 0.255.255.255 any log
-access-list 100 deny ip 10.0.0.0 0.255.255.255 any log
-access-list 100 deny ip 172.16.0.0 0.15.255.255 any log
-access-list 100 deny ip 192.168.0.0 0.0.255.255 any log
-access-list 100 deny ip 169.254.0.0 0.0.255.255 any log
-access-list 100 deny ip 224.0.0.0 15.255.255.255 any log
-access-list 100 deny ip host 0.0.0.0 any log
-access-list 100 deny ip 192.0.2.0 0.0.0.255 any log
-
-! Bloquear direcciones propias desde exterior (anti-spoofing)
-access-list 100 deny ip 203.0.113.0 0.0.0.255 any log
-
-! Permitir todo lo demás
-access-list 100 permit ip any any
-
-! Aplicar a interfaz externa (entrada)
-interface GigabitEthernet0/0
- description WAN Interface
- ip access-group 100 in</pre></div>
+            
                 
                 <h3>Filtrado de Salida (Egress Filtering)</h3>
                 
@@ -488,16 +467,7 @@ interface GigabitEthernet0/0
                     <li>Protege la reputación de la organización evitando que sus redes sean usadas para actividades maliciosas</li>
                     <li>Facilita el troubleshooting al garantizar que el tráfico saliente es rastreable</li>
                 </ul>
-                
-                <div class="code-block"><pre>! Ejemplo de ACL de Egress Filtering
-! Solo permitir tráfico con IPs de origen válidas de nuestra red
-access-list 101 permit ip 203.0.113.0 0.0.0.255 any
-access-list 101 deny ip any any log
-
-! Aplicar a interfaz externa (salida)
-interface GigabitEthernet0/0
- description WAN Interface
- ip access-group 101 out</pre></div>
+            
                 
                 <h3>Listas de Control de Acceso (ACL) Avanzadas</h3>
                 
@@ -506,21 +476,6 @@ interface GigabitEthernet0/0
                 <p><strong>ACL Reflexivas:</strong></p>
                 <p>Permiten filtrado basado en sesiones de capa superior, similar a firewalls stateful. Automáticamente generan entradas temporales para permitir tráfico de retorno correspondiente a sesiones iniciadas desde dentro. Se usan típicamente para permitir tráfico saliente mientras limitan estrictamente el tráfico entrante no solicitado.</p>
                 
-                <div class="code-block"><pre>! Ejemplo de ACL Reflexiva
-ip access-list extended OUTBOUND
- permit tcp any any reflect TCP-TRAFFIC
- permit udp any any reflect UDP-TRAFFIC
- permit icmp any any reflect ICMP-TRAFFIC
-
-ip access-list extended INBOUND
- evaluate TCP-TRAFFIC
- evaluate UDP-TRAFFIC
- evaluate ICMP-TRAFFIC
- deny ip any any log
-
-interface GigabitEthernet0/1
- ip access-group OUTBOUND out
- ip access-group INBOUND in</pre></div>
                 
                 <p><strong>Filtrado de Fragmentos:</strong></p>
                 <p>Proporciona protección adicional contra ataques DoS que explotan fragmentación. La palabra clave "fragments" en ACL permite comportamiento especializado para fragmentos no iniciales (Fragment Offset &gt; 0). Bloquear fragmentos no iniciales previene muchos ataques de evasión, aunque puede afectar sesiones legítimas que requieren fragmentación.</p>
@@ -581,18 +536,6 @@ router bgp 65001
                     <li><strong>Committed Access Rate (CAR):</strong> En routers Cisco, permite limitar ancho de banda para tipos específicos de tráfico</li>
                 </ul>
                 
-                <div class="code-block"><pre>! Ejemplo de Rate Limiting para ICMP
-access-list 120 permit icmp any any
-
-class-map match-all ICMP-CLASS
- match access-group 120
-
-policy-map RATE-LIMIT-ICMP
- class ICMP-CLASS
-  police 100000 conform-action transmit exceed-action drop
-
-interface GigabitEthernet0/0
- service-policy input RATE-LIMIT-ICMP</pre></div>
                 
                 <h3>Técnicas de Detección Avanzadas</h3>
                 
@@ -1056,30 +999,7 @@ Con ESP:  [IP Header new][ESP Header][IP Header orig][TCP Header][Data][ESP Trai
                 
                 <p><strong>VPN Site-to-Site:</strong></p>
                 <p>Conecta redes de oficinas o datacenters remotos sobre Internet. Los routers/firewalls en cada sitio establecen túnel IPsec permanente. Todo el tráfico entre las redes se cifra automáticamente al pasar por el túnel. Proporciona extensión segura de LAN sobre WAN pública.</p>
-                
-                <div class="code-block"><pre>! Ejemplo configuración IPsec Site-to-Site en Cisco IOS
-crypto isakmp policy 10
- encryption aes 256
- hash sha256
- authentication pre-share
- group 14
- lifetime 28800
-
-crypto isakmp key MySecretKey address 203.0.113.2
-
-crypto ipsec transform-set STRONG-SET esp-aes 256 esp-sha256-hmac
- mode tunnel
-
-access-list 100 permit ip 192.168.1.0 0.0.0.255 192.168.2.0 0.0.0.255
-
-crypto map SITE-TO-SITE 10 ipsec-isakmp
- set peer 203.0.113.2
- set transform-set STRONG-SET
- match address 100
- set pfs group14
-
-interface GigabitEthernet0/0
- crypto map SITE-TO-SITE</pre></div>
+            
                 
                 <p><strong>VPN de Acceso Remoto:</strong></p>
                 <p>Permite a empleados remotos conectarse de forma segura a la red corporativa. Clientes VPN en laptops/móviles establecen túneles IPsec con gateway corporativo. Proporciona acceso completo a recursos internos como si estuvieran en la oficina. Soporta autenticación robusta mediante certificados digitales o integración con Active Directory.</p>
