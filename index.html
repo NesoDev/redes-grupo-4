@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capa de Red - Análisis Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            margin: -40px -40px 30px -40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #ecf0f1;
+        }
+        
+        .nav button {
+            padding: 10px 15px;
+            background: #34495e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+        
+        .nav button:hover {
+            background: #2c3e50;
+        }
+        
+        .nav button.active {
+            background: #3498db;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #34495e;
+            font-size: 1.4em;
+            margin: 25px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+            color: #333;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .warning-box {
+            background: #fef5e7;
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .danger-box {
+            background: #fadbd8;
+            border-left: 4px solid #e74c3c;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            border-radius: 5px;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        strong {
+            color: #2c3e50;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header {
+                margin: -20px -20px 20px -20px;
+                padding: 20px;
+            }
+            
+            .nav {
+                padding: 10px;
+            }
+            
+            .nav button {
+                font-size: 0.8em;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Capa de Red: Análisis Exhaustivo</h1>
+            <p>Modelo OSI - Capa 3</p>
+        </div>
+        
+        <div class="nav" id="navButtons"></div>
+        
+        <div class="content">
+            <!-- Sección 1: Fragmentación -->
+            <div class="section active" id="section1">
+                <h2>Fragmentación de Paquetes y Rendimiento de la Red</h2>
+                
+                <h3>Concepto de Fragmentación IP</h3>
+                <p>La fragmentación IP es un mecanismo mediante el cual un paquete IP se divide en múltiples fragmentos más pequeños cuando su tamaño excede la Unidad Máxima de Transmisión (MTU) de una red por la que debe transitar. Este proceso es necesario porque diferentes tecnologías de red soportan diferentes tamaños máximos de trama: Ethernet típicamente 1500 bytes, PPPoE 1492 bytes, ATM 8190 bytes, y FDDI 4470 bytes.</p>
+                
+                <h3>Proceso de Fragmentación</h3>
+                <p>Cuando un router recibe un paquete que excede la MTU de la interfaz de salida, debe fragmentarlo. Cada fragmento incluye información crítica en la cabecera IP:</p>
+                
+                <ul>
+                    <li><strong>Identification:</strong> Número único idéntico para todos los fragmentos del mismo paquete original, permitiendo identificarlos y reagruparlos</li>
+                    <li><strong>Flags:</strong> Tres bits donde el bit DF (Don't Fragment) indica si se permite fragmentación, y el bit MF (More Fragments) señala si quedan más fragmentos por recibir (valor 1) o si es el último fragmento (valor 0)</li>
+                    <li><strong>Fragment Offset:</strong> Indica la posición exacta de este fragmento dentro del paquete original, calculado en unidades de 8 bytes</li>
+                    <li><strong>Total Length:</strong> Tamaño del fragmento actual incluyendo cabecera IP</li>
+                </ul>
+                
+                <div class="info-box">
+                    <p><strong>Importante:</strong> Solo el primer fragmento contiene la cabecera de la capa de transporte completa (TCP/UDP). Los fragmentos subsiguientes solo contienen datos. El reensamblaje ocurre únicamente en el dispositivo de destino final, nunca en routers intermedios (excepto en configuraciones especiales de firewall).</p>
+                </div>
+                
+                <h3>Impacto Negativo en el Rendimiento</h3>
+                
+                <p><strong>1. Mayor Latencia y Carga de Procesamiento:</strong></p>
+                <p>La fragmentación introduce retrasos significativos porque los routers y dispositivos finales deben procesar múltiples fragmentos pequeños en lugar de un único paquete. El procesamiento de fragmentación consume recursos de CPU considerables, especialmente en dispositivos con capacidades limitadas. Los routers deben extraer información de las cabeceras, calcular offsets, crear nuevos fragmentos y modificar campos específicos, todo lo cual incrementa el tiempo de procesamiento por paquete.</p>
+                
+                <p><strong>2. Overhead de Cabeceras:</strong></p>
+                <p>Cada fragmento requiere su propia cabecera IP completa (mínimo 20 bytes), lo que aumenta significativamente el overhead total. Por ejemplo, un paquete de 4028 bytes fragmentado en tres paquetes de 1500 bytes genera 60 bytes adicionales de cabeceras (20 bytes × 3 fragmentos), incrementando el tráfico total en la red.</p>
+                
+                <p><strong>3. Pérdida de Paquetes Amplificada:</strong></p>
+                <p>Si se pierde un solo fragmento durante la transmisión, todo el paquete original queda inutilizable y debe ser retransmitido completamente. Esto amplifica dramáticamente el impacto de la pérdida de paquetes. Si un datagrama se fragmentó en 6 partes y se pierde el fragmento 4, los otros 5 fragmentos que llegaron exitosamente se descartan, desperdiciando ancho de banda y requiriendo retransmisión completa desde el origen.</p>
+                
+                <p><strong>4. Asignación Ineficiente de Memoria:</strong></p>
+                <p>El dispositivo receptor debe asignar buffers de memoria para almacenar fragmentos hasta que se reciban todos y se pueda reensamblar el paquete completo. Los routers típicamente eligen el buffer más grande disponible (por ejemplo 18KB) porque no pueden determinar el tamaño del paquete original hasta recibir el último fragmento, resultando en uso ineficiente de memoria.</p>
+                
+                <p><strong>5. Impacto en Cifrado de Hardware:</strong></p>
+                <p>Cuando se usa IPsec con cifrado de hardware, la fragmentación puede degradar el rendimiento entre 50% y 90%. Si un paquete IPsec se fragmenta, los fragmentos deben ser reensamblados antes del descifrado, forzando el cambio de procesamiento por hardware a procesamiento por software (CPU), reduciendo dramáticamente el throughput del cifrado.</p>
+                
+                <div class="warning-box">
+                    <h4>Doble Fragmentación</h4>
+                    <p>En escenarios complejos como túneles GRE sobre IPsec, puede ocurrir "doble fragmentación": primero al encapsular en GRE y nuevamente al aplicar IPsec. Esta situación multiplica todos los problemas mencionados, aumentando exponencialmente la latencia y disminuyendo el rendimiento.</p>
+                </div>
+                
+                <h3>Estrategias de Mitigación</h3>
+                
+                <p><strong>Path MTU Discovery (PMTUD):</strong></p>
+                <p>Es un mecanismo que permite a los dispositivos detectar la MTU más pequeña en todo el camino hacia el destino. Funciona configurando el bit DF (Don't Fragment) en los paquetes. Cuando un router intermedio recibe un paquete con DF=1 que excede su MTU de salida, descarta el paquete y envía un mensaje ICMP "Fragmentation Needed" al origen, indicando la MTU requerida. El origen entonces ajusta el tamaño de sus paquetes para evitar fragmentación. Este proceso se repite hasta encontrar la MTU mínima del camino completo.</p>
+                
+                <p><strong>Ajuste de MSS (Maximum Segment Size):</strong></p>
+                <p>A nivel TCP, el MSS define el tamaño máximo de datos que puede contener un segmento. Configurar MSS correctamente (típicamente MTU - 40 bytes para cabeceras IP y TCP) previene fragmentación a nivel IP. Los routers pueden modificar el valor MSS en los segmentos TCP SYN mediante TCP MSS clamping.</p>
+                
+                <p><strong>Configuración de MTU en Túneles:</strong></p>
+                <p>Para túneles VPN, se recomienda reducir el valor IP MTU en las interfaces de túnel para acomodar el overhead de encapsulación. Por ejemplo, para GRE + IPsec sobre una interfaz física de 1500 bytes MTU, se recomienda configurar la interfaz de túnel con MTU de 1400 bytes, considerando el overhead de ambos protocolos.</p>
+                
+                <div class="info-box">
+                    <h4>IPv6 y Fragmentación</h4>
+                    <p>IPv6 eliminó la capacidad de los routers intermedios de fragmentar paquetes. Solo el origen puede fragmentar, y esto se realiza mediante cabeceras de extensión. Si un router IPv6 recibe un paquete demasiado grande, lo descarta y envía un mensaje ICMPv6 "Packet Too Big". Esto simplifica el procesamiento en routers pero hace obligatorio el uso de Path MTU Discovery.</p>
+                </div>
+                
+                <h3>Consideraciones de Seguridad</h3>
+                <p>La fragmentación también puede explotarse para ataques:</p>
+                
+                <ul>
+                    <li><strong>Ataque Teardrop:</strong> Envía fragmentos con información falseada en los campos Offset, causando errores de buffer overflow al intentar reensamblar</li>
+                    <li><strong>Evasión de Firewalls:</strong> Fragmentos con información de capa 4 dividida pueden evadir inspección de firewalls que no reensamblan paquetes</li>
+                    <li><strong>Ataques DoS por Fragmentación:</strong> Inundar un objetivo con paquetes fragmentados consume recursos de memoria y CPU excesivamente</li>
+                </ul>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tecnología de Red</th>
+                            <th>MTU Típica</th>
+                            <th>Overhead de Cabecera</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Ethernet</td>
+                            <td>1500 bytes</td>
+                            <td>14 bytes (Ethernet) + 20 bytes (IP)</td>
+                        </tr>
+                        <tr>
+                            <td>PPPoE</td>
+                            <td>1492 bytes</td>
+                            <td>8 bytes adicionales de PPPoE</td>
+                        </tr>
+                        <tr>
+                            <td>GRE Tunnel</td>
+                            <td>1476 bytes</td>
+                            <td>24 bytes de GRE overhead</td>
+                        </tr>
+                        <tr>
+                            <td>IPsec ESP</td>
+                            <td>Variable</td>
+                            <td>~50-60 bytes (depende del algoritmo)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección 2: Amenazas de Seguridad -->
+            <div class="section" id="section2">
+                <h2>Amenazas de Seguridad en la Capa de Red</h2>
+                
+                <h3>Panorama de Amenazas</h3>
+                <p>La capa de red enfrenta numerosas amenazas que explotan vulnerabilidades inherentes en los protocolos de enrutamiento y direccionamiento. Estas amenazas pueden comprometer la confidencialidad, integridad y disponibilidad de las comunicaciones en red.</p>
+                
+                <h3>1. Ataques de Denegación de Servicio (DoS) y Distribuidos (DDoS)</h3>
+                
+                <p><strong>Ataques Volumétricos:</strong></p>
+                <p>Estos ataques buscan saturar el ancho de banda de la red objetivo con tráfico masivo, haciéndola inoperable para usuarios legítimos. Los atacantes utilizan botnets (redes de dispositivos comprometidos) para generar volúmenes de tráfico que superan la capacidad de la infraestructura objetivo.</p>
+                
+                <ul>
+                    <li><strong>UDP Flood:</strong> Inundación con paquetes UDP hacia puertos aleatorios, forzando al objetivo a verificar constantemente aplicaciones inexistentes y responder con ICMP Destination Unreachable</li>
+                    <li><strong>ICMP Flood (Ping Flood):</strong> Envío masivo de paquetes ICMP Echo Request que consumen recursos del objetivo al procesar y responder cada solicitud</li>
+                    <li><strong>Amplificación DNS:</strong> Explotan servidores DNS mal configurados enviando consultas falsificadas con dirección IP de la víctima, generando respuestas amplificadas (hasta 70x el tamaño de la solicitud)</li>
+                    <li><strong>Amplificación NTP:</strong> Similar a DNS, abusa del comando monlist de servidores NTP para generar respuestas masivas hacia la víctima</li>
+                </ul>
+                
+                <p><strong>Ataques de Protocolo:</strong></p>
+                <p>Explotan debilidades en protocolos de capa de red y transporte para agotar recursos del servidor o dispositivos intermedios como firewalls y balanceadores de carga.</p>
+                
+                <ul>
+                    <li><strong>SYN Flood:</strong> Envía múltiples paquetes TCP SYN sin completar el handshake de tres vías, llenando la tabla de conexiones semi-abiertas del servidor</li>
+                    <li><strong>Smurf Attack:</strong> Envía paquetes ICMP Echo Request con dirección IP origen falsificada de la víctima a direcciones de broadcast, multiplicando el tráfico de respuesta</li>
+                    <li><strong>Fragmentación Maliciosa:</strong> Envía fragmentos IP malformados que causan errores en el reensamblaje, consumiendo memoria y CPU del objetivo</li>
+                </ul>
+                
+                <div class="danger-box">
+                    <h4>Casos Reales Relevantes</h4>
+                    <p><strong>GitHub (2018):</strong> Sufrió el mayor ataque DDoS documentado hasta ese momento, con 1.35 terabits por segundo. Los atacantes usaron IP spoofing y amplificación memcached, logrando tirar el servicio por 20 minutos.</p>
+                    <p><strong>Dyn DNS (2016):</strong> Ataque DDoS masivo usando botnet Mirai compuesta por dispositivos IoT comprometidos, afectando servicios como Twitter, Netflix, y PayPal durante horas.</p>
+                </div>
+                
+                <h3>2. IP Spoofing (Suplantación de IP)</h3>
+                
+                <p>El IP spoofing es una técnica donde un atacante modifica la dirección IP de origen en los paquetes para hacerse pasar por otro sistema legítimo. Esta vulnerabilidad existe porque el diseño original de TCP/IP no incluye verificación robusta de la autenticidad de la dirección de origen.</p>
+                
+                <p><strong>Mecanismo del Ataque:</strong></p>
+                <p>El atacante crea paquetes IP con una dirección de origen falsificada manualmente. Estos paquetes pasan a través de routers que no verifican la validez de la dirección de origen. El sistema receptor no puede distinguir entre paquetes legítimos y falsificados basándose solo en la dirección IP. El IP spoofing se realiza en la capa 3 del modelo OSI, haciéndolo invisible para aplicaciones de capas superiores.</p>
+                
+                <p><strong>Tipos de IP Spoofing:</strong></p>
+                
+                <ul>
+                    <li><strong>Spoofing Ciego (Blind Spoofing):</strong> El atacante no puede ver las respuestas del objetivo. Debe adivinar números de secuencia TCP para establecer conexiones. Usado principalmente en ataques DoS donde no se requiere respuesta.</li>
+                    <li><strong>Non-Blind Spoofing:</strong> El atacante está en la misma subred que la víctima y puede capturar respuestas mediante sniffing. Permite ataques más sofisticados como session hijacking.</li>
+                </ul>
+                
+                <p><strong>Usos Maliciosos:</strong></p>
+                
+                <ul>
+                    <li><strong>Evasión de Controles de Seguridad:</strong> Hace pasar paquetes maliciosos por sistemas de filtrado basados en IP. Permite acceder a recursos protegidos que confían en direcciones IP específicas. Evita listas negras de IPs bloqueadas.</li>
+                    <li><strong>Ataques Man-in-the-Middle (MitM):</strong> Intercepta comunicaciones entre dos partes legítimas. Redirige tráfico a través del atacante sin conocimiento de las víctimas. Permite robo de credenciales y datos sensibles en tránsito.</li>
+                    <li><strong>Amplificación en Ataques DDoS:</strong> Falsifica la dirección origen con la IP de la víctima real. Envía solicitudes a múltiples servidores que responden a la víctima. Amplifica el volumen del ataque sin revelar la fuente real.</li>
+                </ul>
+                
+                <div class="warning-box">
+                    <h4>Caso Europol 2015</h4>
+                    <p>Europol desmanteló una operación continental de man-in-the-middle donde hackers usaron IP spoofing para interceptar solicitudes de pago entre empresas y clientes. Accedían fraudulentamente a cuentas de correo corporativas y redirigían pagos a cuentas controladas por los delincuentes.</p>
+                </div>
+                
+                <h3>3. Ataques a Protocolos de Enrutamiento</h3>
+                
+                <p><strong>Route Hijacking (Secuestro de Rutas):</strong></p>
+                <p>Los atacantes anuncian falsamente rangos de direcciones IP que no les pertenecen mediante BGP (Border Gateway Protocol). Los routers de Internet comienzan a dirigir tráfico legítimo hacia el atacante. Permite interceptar, modificar o simplemente descartar tráfico destinado a las víctimas reales.</p>
+                
+                <p><strong>Envenenamiento de Tablas de Enrutamiento:</strong></p>
+                <p>Inyección de rutas falsas en protocolos como OSPF o RIP mediante paquetes de actualización maliciosos. Causa enrutamiento subóptimo o crear bucles de routing. En casos severos, puede particionar completamente la red.</p>
+                
+                <h3>4. Ataques ICMP Específicos</h3>
+                
+                <ul>
+                    <li><strong>ICMP Redirect Attack:</strong> Envía mensajes ICMP Redirect falsos para modificar tablas de enrutamiento de hosts</li>
+                    <li><strong>Ping of Death:</strong> Envía paquetes ICMP Echo Request fragmentados que exceden el tamaño máximo permitido (65,535 bytes), causando buffer overflow al reensamblar</li>
+                    <li><strong>ICMP Tunneling:</strong> Encapsula tráfico malicioso o comando-y-control dentro de paquetes ICMP para evadir firewalls</li>
+                </ul>
+                
+                <h3>5. ARP Spoofing/Poisoning</h3>
+                
+                <p>Aunque ARP técnicamente opera en capa 2, interactúa directamente con la capa de red en el mapeo entre direcciones IP y MAC. El atacante envía respuestas ARP falsificadas en la LAN, asociando su dirección MAC con la IP del gateway o de otro host legítimo. El tráfico destinado a esas IPs es redirigido al atacante, permitiendo interceptación man-in-the-middle.</p>
+                
+                <h3>6. Exfiltración y Fuga de Información</h3>
+                
+                <p>Los atacantes pueden usar técnicas de capa de red para extraer datos:</p>
+                
+                <ul>
+                    <li><strong>Covert Channels en IP:</strong> Ocultar datos en campos de cabecera IP raramente inspeccionados (como IP Identification, IP Options, o TTL)</li>
+                    <li><strong>DNS Tunneling:</strong> Encapsular datos exfiltrados en consultas y respuestas DNS que atraviesan la mayoría de firewalls</li>
+                </ul>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo de Amenaza</th>
+                            <th>Capa OSI Afectada</th>
+                            <th>Impacto Principal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DDoS Volumétrico</td>
+                            <td>Capa 3-4</td>
+                            <td>Disponibilidad</td>
+                        </tr>
+                        <tr>
+                            <td>IP Spoofing</td>
+                            <td>Capa 3</td>
+                            <td>Integridad, Autenticidad</td>
+                        </tr>
+                        <tr>
+                            <td>Route Hijacking</td>
+                            <td>Capa 3</td>
+                            <td>Confidencialidad, Integridad</td>
+                        </tr>
+                        <tr>
+                            <td>ARP Poisoning</td>
+                            <td>Capa 2-3</td>
+                            <td>Confidencialidad</td>
+                        </tr>
+                        <tr>
+                            <td>ICMP Attacks</td>
+                            <td>Capa 3</td>
+                            <td>Disponibilidad, Integridad</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección 3: Protección contra IP Spoofing -->
+            <div class="section" id="section3">
+                <h2>Protección contra IP Spoofing y Otras Amenazas de Capa de Red</h2>
+                
+                <h3>Filtrado de Entrada (Ingress Filtering)</h3>
+                
+                <p>El filtrado de entrada es la primera línea de defensa contra IP spoofing y está definido en BCP38 (Best Current Practice 38) de la IETF. Este filtrado examina paquetes entrantes para verificar que la dirección IP de origen es legítima y corresponde a la red desde donde proviene el tráfico.</p>
+                
+                <p><strong>Implementación de Ingress Filtering:</strong></p>
+                <p>Se configura en routers de borde o dispositivos de perímetro (firewalls) en las interfaces que conectan con redes externas. Verifica que los paquetes entrantes no contengan direcciones de origen que pertenezcan al espacio de direcciones interno de la organización. Bloquea paquetes con direcciones de origen claramente inválidas o reservadas.</p>
+                
+                <p><strong>Direcciones que deben bloquearse en Ingress:</strong></p>
+                
+                <ul>
+                    <li><strong>127.0.0.0/8 (Loopback):</strong> Direcciones de localhost nunca deben aparecer como origen en tráfico externo</li>
+                    <li><strong>0.0.0.0/8:</strong> Rango reservado no válido para comunicación</li>
+                    <li><strong>RFC 1918 (Direcciones Privadas):</strong> 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 no deben originarse desde Internet</li>
+                    <li><strong>169.254.0.0/16 (Link-Local):</strong> Direcciones de autoconfiguración APIPA</li>
+                    <li><strong>224.0.0.0/4 (Multicast):</strong> Direcciones multicast no válidas como origen unicast</li>
+                    <li><strong>240.0.0.0/4 (Reservado):</strong> Rango experimental reservado</li>
+                    <li><strong>Direcciones propias de la organización:</strong> Ningún paquete externo debe tener como origen IPs internas</li>
+                </ul>
+                
+                <div class="code-block">
+! Ejemplo de ACL de Ingress Filtering en Cisco IOS
+! Bloquear direcciones falsificadas comunes
+access-list 100 deny ip 127.0.0.0 0.255.255.255 any log
+access-list 100 deny ip 10.0.0.0 0.255.255.255 any log
+access-list 100 deny ip 172.16.0.0 0.15.255.255 any log
+access-list 100 deny ip 192.168.0.0 0.0.255.255 any log
+access-list 100 deny ip 169.254.0.0 0.0.255.255 any log
+access-list 100 deny ip 224.0.0.0 15.255.255.255 any log
+access-list 100 deny ip host 0.0.0.0 any log
+access-list 100 deny ip 192.0.2.0 0.0.0.255 any log
+
+! Bloquear direcciones propias desde exterior (anti-spoofing)
+access-list 100 deny ip 203.0.113.0 0.0.0.255 any log
+
+! Permitir todo lo demás
+access-list 100 permit ip any any
+
+! Aplicar a interfaz externa (entrada)
+interface GigabitEthernet0/0
+ description WAN Interface
+ ip access-group 100 in
+                </div>
+                
+                <h3>Filtrado de Salida (Egress Filtering)</h3>
+                
+                <p>El filtrado de salida examina paquetes salientes desde la red interna hacia el exterior, verificando que solo contengan direcciones IP de origen válidas que pertenezcan a la organización. Esta práctica previene que dispositivos internos comprometidos participen en ataques de spoofing o DDoS.</p>
+                
+                <p><strong>Implementación de Egress Filtering:</strong></p>
+                
+                <ul>
+                    <li>Garantiza que todos los paquetes salientes tengan direcciones de origen legítimas de la red interna</li>
+                    <li>Previene que botnets internos participen en ataques usando IPs falsificadas</li>
+                    <li>Protege la reputación de la organización evitando que sus redes sean usadas para actividades maliciosas</li>
+                    <li>Facilita el troubleshooting al garantizar que el tráfico saliente es rastreable</li>
+                </ul>
+                
+                <div class="code-block">
+! Ejemplo de ACL de Egress Filtering
+! Solo permitir tráfico con IPs de origen válidas de nuestra red
+access-list 101 permit ip 203.0.113.0 0.0.0.255 any
+access-list 101 deny ip any any log
+
+! Aplicar a interfaz externa (salida)
+interface GigabitEthernet0/0
+ description WAN Interface
+ ip access-group 101 out
+                </div>
+                
+                <h3>Listas de Control de Acceso (ACL) Avanzadas</h3>
+                
+                <p>Las ACL son herramientas fundamentales para filtrado de paquetes en routers y firewalls. Permiten definir políticas granulares basadas en múltiples criterios de las capas 3 y 4.</p>
+                
+                <p><strong>ACL Reflexivas:</strong></p>
+                <p>Permiten filtrado basado en sesiones de capa superior, similar a firewalls stateful. Automáticamente generan entradas temporales para permitir tráfico de retorno correspondiente a sesiones iniciadas desde dentro. Se usan típicamente para permitir tráfico saliente mientras limitan estrictamente el tráfico entrante no solicitado.</p>
+                
+                <div class="code-block">
+! Ejemplo de ACL Reflexiva
+ip access-list extended OUTBOUND
+ permit tcp any any reflect TCP-TRAFFIC
+ permit udp any any reflect UDP-TRAFFIC
+ permit icmp any any reflect ICMP-TRAFFIC
+
+ip access-list extended INBOUND
+ evaluate TCP-TRAFFIC
+ evaluate UDP-TRAFFIC
+ evaluate ICMP-TRAFFIC
+ deny ip any any log
+
+interface GigabitEthernet0/1
+ ip access-group OUTBOUND out
+ ip access-group INBOUND in
+                </div>
+                
+                <p><strong>Filtrado de Fragmentos:</strong></p>
+                <p>Proporciona protección adicional contra ataques DoS que explotan fragmentación. La palabra clave "fragments" en ACL permite comportamiento especializado para fragmentos no iniciales (Fragment Offset > 0). Bloquear fragmentos no iniciales previene muchos ataques de evasión, aunque puede afectar sesiones legítimas que requieren fragmentación.</p>
+                
+                <div class="code-block">
+! Filtrado de fragmentos para protección de infraestructura
+access-list 110 deny tcp any 203.0.113.0 0.0.0.255 fragments log
+access-list 110 deny udp any 203.0.113.0 0.0.0.255 fragments log
+access-list 110 deny icmp any 203.0.113.0 0.0.0.255 fragments log
+! Continuar con reglas normales...
+access-list 110 permit tcp any 203.0.113.0 0.0.0.255 established
+access-list 110 permit icmp any 203.0.113.0 0.0.0.255 echo-reply
+access-list 110 deny ip any any log
+                </div>
+                
+                <h3>Firewalls Stateful</h3>
+                
+                <p>Los firewalls stateful mantienen tablas de estado que rastrean conexiones activas, proporcionando protección superior contra spoofing y ataques de sesión. Verifican que los paquetes entrantes correspondan a sesiones establecidas legítimamente. Detectan anomalías en números de secuencia TCP y flags que indican ataques. Previenen ataques de sesión como TCP session hijacking mediante validación de estado.</p>
+                
+                <p><strong>Ventajas sobre Filtrado Estático:</strong></p>
+                
+                <ul>
+                    <li>Rastrean el estado completo de conexiones TCP (SYN, SYN-ACK, ACK, established, closing)</li>
+                    <li>Mantienen información de pseudo-sesiones UDP basadas en timeouts</li>
+                    <li>Permiten políticas más granulares basadas en contexto de la comunicación</li>
+                    <li>Reducen la superficie de ataque al solo permitir respuestas a sesiones iniciadas internamente</li>
+                </ul>
+                
+                <h3>Autenticación de Protocolos de Enrutamiento</h3>
+                
+                <p>Implementar autenticación en protocolos de enrutamiento previene inyección de rutas maliciosas y envenenamiento de tablas de routing.</p>
+                
+                <p><strong>OSPF Authentication:</strong></p>
+                
+                <div class="code-block">
+! Autenticación MD5 en OSPF
+interface GigabitEthernet0/0
+ ip ospf message-digest-key 1 md5 SecurePassword123
+ ip ospf authentication message-digest
+
+router ospf 1
+ area 0 authentication message-digest
+                </div>
+                
+                <p><strong>BGP Authentication:</strong></p>
+                
+                <div class="code-block">
+! Autenticación MD5 en BGP
+router bgp 65001
+ neighbor 203.0.113.2 remote-as 65002
+ neighbor 203.0.113.2 password SecureBGPpass456
+                </div>
+                
+                <p><strong>RPKI (Resource Public Key Infrastructure):</strong></p>
+                <p>Sistema de validación criptográfica para BGP que verifica que los Autonomous Systems están autorizados a anunciar rangos IP específicos. Previene route hijacking al validar origen de anuncios BGP mediante certificados digitales. Permite a los routers validar ROAs (Route Origin Authorizations) antes de aceptar rutas.</p>
+                
+                <h3>Rate Limiting y Traffic Shaping</h3>
+                
+                <p>Limitar la tasa de ciertos tipos de tráfico mitiga ataques volumétricos y de protocolo.</p>
+                
+                <ul>
+                    <li><strong>ICMP Rate Limiting:</strong> Limitar paquetes ICMP entrantes previene floods sin bloquear completamente funcionalidad legítima de diagnóstico</li>
+                    <li><strong>SYN Rate Limiting:</strong> Protege contra SYN floods limitando la tasa de nuevas conexiones TCP desde una misma fuente</li>
+                    <li><strong>Committed Access Rate (CAR):</strong> En routers Cisco, permite limitar ancho de banda para tipos específicos de tráfico</li>
+                </ul>
+                
+                <div class="code-block">
+! Ejemplo de Rate Limiting para ICMP
+access-list 120 permit icmp any any
+
+class-map match-all ICMP-CLASS
+ match access-group 120
+
+policy-map RATE-LIMIT-ICMP
+ class ICMP-CLASS
+  police 100000 conform-action transmit exceed-action drop
+
+interface GigabitEthernet0/0
+ service-policy input RATE-LIMIT-ICMP
+                </div>
+                
+                <h3>Técnicas de Detección Avanzadas</h3>
+                
+                <p><strong>Sistemas de Detección de Intrusiones (IDS/IPS):</strong></p>
+                <p>Monitorean tráfico en tiempo real buscando patrones de ataque conocidos y comportamiento anómalo. IDS detecta y alerta sobre actividad sospechosa. IPS además bloquea activamente el tráfico malicioso. Pueden detectar spoofing mediante análisis de inconsistencias en direcciones IP, TTL y otros campos de cabecera.</p>
+                
+                <p><strong>Análisis de Comportamiento de Red:</strong></p>
+                <ul>
+                    <li>Establece línea base del tráfico normal de la red</li>
+                    <li>Detecta anomalías como picos súbitos de tráfico indicativos de DDoS</li>
+                    <li>Identifica patrones de escaneo de red y reconocimiento</li>
+                    <li>Utiliza machine learning para adaptarse a evolución de amenazas</li>
+                </ul>
+                
+                <p><strong>NetFlow y Análisis de Flujos:</strong></p>
+                <p>Proporciona visibilidad del tráfico de red mediante recolección de metadatos de flujos. Permite identificar fuentes de ataques DDoS analizando volúmenes de tráfico. Detecta comportamiento anómalo como tráfico desde IPs que no deberían comunicarse. Facilita análisis forense post-incidente con datos históricos de flujos.</p>
+                
+                <h3>Upcall y Anycast para Mitigación DDoS</h3>
+                
+                <p><strong>Anycast Routing:</strong></p>
+                <p>Múltiples servidores comparten la misma dirección IP en ubicaciones geográficas distribuidas. El tráfico se enruta automáticamente al servidor más cercano topológicamente. Distribuye carga de ataques DDoS entre múltiples puntos de presencia. Utilizado por grandes CDNs y servicios DNS como Cloudflare, Akamai, y servicios DNS raíz.</p>
+                
+                <p><strong>Scrubbing Centers:</strong></p>
+                <p>Centros especializados que filtran tráfico malicioso durante ataques DDoS. Cuando se detecta ataque, el tráfico se redirige (mediante BGP) al scrubbing center. El centro analiza y filtra tráfico malicioso, devolviendo solo tráfico limpio al destino. Requiere capacidad masiva de ancho de banda para absorber ataques volumétricos.</p>
+                
+                <h3>Hardening de Dispositivos de Red</h3>
+                
+                <p><strong>Protección de Plano de Control:</strong></p>
+                
+                <div class="code-block">
+! Control Plane Policing (CoPP) en Cisco
+! Protege CPU del router de sobrecarga
+access-list 130 permit icmp any any echo
+access-list 130 permit icmp any any echo-reply
+access-list 131 permit tcp any any eq 22
+access-list 131 permit tcp any any eq 443
+
+class-map match-all ICMP-CLASS
+ match access-group 130
+class-map match-all MANAGEMENT-CLASS
+ match access-group 131
+
+policy-map CONTROL-PLANE-POLICY
+ class ICMP-CLASS
+  police 100000 conform-action transmit exceed-action drop
+ class MANAGEMENT-CLASS
+  police 500000 conform-action transmit exceed-action drop
+
+control-plane
+ service-policy input CONTROL-PLANE-POLICY
+                </div>
+                
+                <p><strong>Deshabilitación de Servicios Innecesarios:</strong></p>
+                <ul>
+                    <li>Deshabilitar servicios como CDP, HTTP server, finger en dispositivos de producción</li>
+                    <li>Desactivar IP source routing y IP redirects</li>
+                    <li>Configurar timeouts agresivos para conexiones inactivas</li>
+                </ul>
+                
+                <div class="info-box">
+                    <h4>Defensa en Profundidad</h4>
+                    <p>La protección efectiva contra IP spoofing y otras amenazas de capa de red requiere un enfoque de múltiples capas: filtrado en perímetro (ingress/egress), firewalls stateful, IDS/IPS, autenticación de protocolos, monitoring continuo y respuesta a incidentes. Ninguna medida individual proporciona protección completa; la combinación de técnicas crea una defensa robusta.</p>
+                </div>
+                
+                <h3>Validación de Rutas y BGP Security</h3>
+                
+                <p><strong>BGP Best Practices:</strong></p>
+                <ul>
+                    <li>Implementar prefix filtering estricto en todas las sesiones BGP</li>
+                    <li>Configurar límites máximos de prefijos aceptados por peer</li>
+                    <li>Usar comunidades BGP para marcar y filtrar rutas</li>
+                    <li>Implementar route dampening para prevenir flapping</li>
+                </ul>
+                
+                <p><strong>RPKI Validation:</strong></p>
+                <p>Validar ROAs antes de aceptar anuncios BGP reduce dramáticamente riesgo de route hijacking. Rechazar rutas con estado "Invalid" según validación RPKI. Preferir rutas "Valid" sobre "Unknown" en decisiones de routing. Monitorear y alertar sobre cambios en validación de rutas críticas.</p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Técnica de Protección</th>
+                            <th>Amenazas Mitigadas</th>
+                            <th>Complejidad de Implementación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Ingress/Egress Filtering</td>
+                            <td>IP Spoofing, DDoS amplification</td>
+                            <td>Baja</td>
+                        </tr>
+                        <tr>
+                            <td>Firewalls Stateful</td>
+                            <td>Spoofing, Session Hijacking, DoS</td>
+                            <td>Media</td>
+                        </tr>
+                        <tr>
+                            <td>IDS/IPS</td>
+                            <td>Múltiples amenazas, 0-days</td>
+                            <td>Alta</td>
+                        </tr>
+                        <tr>
+                            <td>RPKI</td>
+                            <td>Route Hijacking</td>
+                            <td>Media-Alta</td>
+                        </tr>
+                        <tr>
+                            <td>Rate Limiting</td>
+                            <td>DoS/DDoS, Protocol attacks</td>
+                            <td>Baja-Media</td>
+                        </tr>
+                        <tr>
+                            <td>Anycast + Scrubbing</td>
+                            <td>DDoS volumétrico</td>
+                            <td>Muy Alta</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección 4: IPsec -->
+            <div class="section" id="section4">
+                <h2>IPsec: Seguridad Integral en la Capa de Red</h2>
+                
+                <h3>Definición y Propósito de IPsec</h3>
+                
+                <p>IPsec (Internet Protocol Security) es una suite completa de protocolos estandarizados por la IETF que proporciona seguridad a nivel de la capa de red (capa 3 del modelo OSI). Desarrollado en los años 1990 para IPv6 (aunque también funciona con IPv4), IPsec ofrece servicios de seguridad transparentes para todas las aplicaciones, sin requerir modificaciones en el código de las mismas.</p>
+                
+                <p><strong>Servicios de Seguridad que Proporciona:</strong></p>
+                
+                <ul>
+                    <li><strong>Confidencialidad:</strong> Cifrado de datos para prevenir lectura por terceros no autorizados</li>
+                    <li><strong>Integridad:</strong> Verificación de que los datos no han sido modificados en tránsito</li>
+                    <li><strong>Autenticación:</strong> Verificación de la identidad de los extremos de la comunicación</li>
+                    <li><strong>Anti-Replay:</strong> Protección contra ataques de repetición mediante números de secuencia</li>
+                </ul>
+                
+                <h3>Arquitectura de IPsec: Componentes Principales</h3>
+                
+                <p>IPsec no es un protocolo único, sino una arquitectura compuesta por múltiples protocolos y componentes que trabajan conjuntamente:</p>
+                
+                <h4>1. Authentication Header (AH) - RFC 4302</h4>
+                
+                <p>AH proporciona autenticación del origen de datos, integridad de datos sin conexión y protección anti-replay, pero NO proporciona confidencialidad (no cifra).</p>
+                
+                <p><strong>Funcionamiento de AH:</strong></p>
+                <p>Se inserta entre la cabecera IP y los datos de capa superior (TCP/UDP/ICMP). Calcula un Integrity Check Value (ICV) mediante algoritmos como HMAC-SHA1 o HMAC-SHA256. El ICV se calcula sobre casi todo el paquete IP, incluyendo partes inmutables de la cabecera IP. Protege contra modificación de direcciones IP, manipulación de datos y suplantación del origen.</p>
+                
+                <p><strong>Limitaciones de AH:</strong></p>
+                <ul>
+                    <li>No es compatible con NAT/PAT porque protege direcciones IP en la cabecera</li>
+                    <li>No proporciona cifrado, los datos viajan en texto claro</li>
+                    <li>Considerado obsoleto en implementaciones modernas; ESP con autenticación es preferido</li>
+                </ul>
+                
+                <div class="code-block">
+Estructura del Encabezado AH:
++--------------------------------+
+|  Next Header  |  Payload Len   |
++--------------------------------+
+|         Reserved (0)            |
++--------------------------------+
+|  Security Parameters Index (SPI)|
++--------------------------------+
+|     Sequence Number Field       |
++--------------------------------+
+|  Integrity Check Value (ICV)    |
+|         (variable length)       |
++--------------------------------+
+                </div>
+                
+                <h4>2. Encapsulating Security Payload (ESP) - RFC 4303</h4>
+                
+                <p>ESP proporciona confidencialidad mediante cifrado, y opcionalmente autenticación e integridad. Es el protocolo IPsec más utilizado por su versatilidad.</p>
+                
+                <p><strong>Funcionamiento de ESP:</strong></p>
+                <p>Encapsula los datos a proteger entre una cabecera ESP y un trailer ESP. Cifra la carga útil (y opcionalmente la cabecera de capa superior) usando algoritmos simétricos como AES-CBC, AES-GCM, 3DES. Añade un campo de autenticación opcional al final del paquete para verificar integridad. Usa números de secuencia para prevenir ataques de replay.</p>
+                
+                <p><strong>Modos de Operación de ESP:</strong></p>
+                <ul>
+                    <li><strong>Solo Cifrado:</strong> Proporciona confidencialidad únicamente (NO RECOMENDADO)</li>
+                    <li><strong>Solo Autenticación:</strong> Funcionalmente similar a AH pero sin proteger cabecera IP externa</li>
+                    <li><strong>Cifrado + Autenticación:</strong> Modo recomendado que proporciona seguridad completa</li>
+                    <li><strong>Algoritmos AEAD:</strong> Algoritmos de cifrado autenticado como AES-GCM que proporcionan ambos servicios integrados con mejor rendimiento</li>
+                </ul>
+                
+                <div class="code-block">
+Estructura de ESP:
++--------------------------------+
+|  Security Parameters Index      |
++--------------------------------+
+|      Sequence Number            |
++--------------------------------+
+|    Payload Data (encrypted)     |
+|           (variable)            |
+~                                ~
+|                                |
++--------------------------------+
+|    Padding (0-255 bytes)        |
++---------------+----------------+
+| Pad Length    | Next Header    |
++---------------+----------------+
+| Authentication Data (optional) |
+|       (variable length)         |
++--------------------------------+
+                </div>
+                
+                <p><strong>Ventajas de ESP sobre AH:</strong></p>
+                <ul>
+                    <li>Compatible con NAT cuando se usa NAT-Traversal (NAT-T)</li>
+                    <li>Proporciona confidencialidad además de autenticación</li>
+                    <li>Más flexible en configuración (puede usarse solo cifrado o autenticación si necesario)</li>
+                    <li>Ampliamente soportado por todos los vendors</li>
+                </ul>
+                
+                <h4>3. Internet Key Exchange (IKE/IKEv2) - RFC 7296</h4>
+                
+                <p>IKE es el protocolo de gestión de claves para IPsec. Negocia parámetros de seguridad, establece Security Associations (SAs), y gestiona el intercambio y renovación de claves criptográficas.</p>
+                
+                <p><strong>Fases de IKEv2:</strong></p>
+                
+                <p><strong>Fase 1 - IKE_SA_INIT:</strong></p>
+                <ul>
+                    <li>Intercambio de propuestas criptográficas (algoritmos de cifrado, hash, DH group)</li>
+                    <li>Generación de claves usando Diffie-Hellman para establecer canal seguro</li>
+                    <li>Protección contra DoS mediante cookies</li>
+                    <li>Establece la IKE SA (Security Association) que protegerá negociaciones posteriores</li>
+                </ul>
+                
+                <p><strong>Fase 2 - IKE_AUTH:</strong></p>
+                <ul>
+                    <li>Autenticación mutua de los peers usando certificados digitales, PSK o EAP</li>
+                    <li>Verificación de identidad de los extremos</li>
+                    <li>Negociación de parámetros IPsec (Child SAs)</li>
+                    <li>Establecimiento de SAs para AH y/o ESP</li>
+                </ul>
+                
+                <p><strong>Mejoras de IKEv2 sobre IKEv1:</strong></p>
+                <ul>
+                    <li>Intercambio de mensajes simplificado (4 mensajes vs 9 de IKEv1 main mode)</li>
+                    <li>Soporte nativo para NAT-Traversal</li>
+                    <li>Detección automática de pérdida de conectividad (Dead Peer Detection integrado)</li>
+                    <li>Soporte mejorado para movilidad mediante protocolo MOBIKE</li>
+                    <li>Mayor resistencia a ataques DoS</li>
+                    <li>Algoritmos criptográficos más seguros obligatorios</li>
+                </ul>
+                
+                <p><strong>Grupos Diffie-Hellman:</strong></p>
+                <p>IKE utiliza Diffie-Hellman para intercambio seguro de claves sobre canales inseguros. Diferentes grupos ofrecen diferentes niveles de seguridad:</p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Grupo DH</th>
+                            <th>Tipo</th>
+                            <th>Tamaño de Clave</th>
+                            <th>Seguridad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Grupo 1, 2, 5</td>
+                            <td>MODP</td>
+                            <td>768, 1024, 1536 bits</td>
+                            <td>Obsoleto - NO USAR</td>
+                        </tr>
+                        <tr>
+                            <td>Grupo 14</td>
+                            <td>MODP</td>
+                            <td>2048 bits</td>
+                            <td>Mínimo aceptable</td>
+                        </tr>
+                        <tr>
+                            <td>Grupo 15, 16</td>
+                            <td>MODP</td>
+                            <td>3072, 4096 bits</td>
+                            <td>Recomendado</td>
+                        </tr>
+                        <tr>
+                            <td>Grupo 19, 20, 21</td>
+                            <td>ECP</td>
+                            <td>256, 384, 521 bits</td>
+                            <td>Recomendado (ECC)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Modos de Operación IPsec</h3>
+                
+                <h4>Modo Transporte</h4>
+                
+                <p>En modo transporte, solo la carga útil del paquete IP es protegida (cifrada y/o autenticada). La cabecera IP original permanece visible.</p>
+                
+                <p><strong>Características:</strong></p>
+                <ul>
+                    <li>La cabecera AH o ESP se inserta entre la cabecera IP y la capa de transporte (TCP/UDP)</li>
+                    <li>Las direcciones IP de origen y destino permanecen visibles</li>
+                    <li>Menor overhead que modo túnel (no añade cabecera IP adicional)</li>
+                    <li>Usado típicamente para comunicación host-to-host</li>
+                    <li>Ambos extremos deben soportar IPsec</li>
+                </ul>
+                
+                <div class="code-block">
+Modo Transporte:
+Original: [IP Header][TCP Header][Data]
+          
+Con ESP:  [IP Header][ESP Header][TCP Header][Data][ESP Trailer][ESP Auth]
+                     |<---------- Cifrado ----------->|
+          |<-------------- Autenticado --------------->|
+                </div>
+                
+                <h4>Modo Túnel</h4>
+                
+                <p>En modo túnel, el paquete IP completo (cabecera + datos) es encapsulado dentro de un nuevo paquete IP con protección IPsec. Es el modo utilizado en VPNs site-to-site.</p>
+                
+                <p><strong>Características:</strong></p>
+                <ul>
+                    <li>El paquete original completo se encapsula y protege</li>
+                    <li>Nueva cabecera IP externa contiene direcciones de los gateways IPsec</li>
+                    <li>Oculta direcciones IP reales de origen/destino de hosts internos</li>
+                    <li>Mayor overhead por cabecera IP adicional (~20 bytes IPv4, ~40 bytes IPv6)</li>
+                    <li>Permite que hosts sin IPsec se beneficien de la protección mediante gateways</li>
+                    <li>Esencial para VPNs que conectan redes completas</li>
+                </ul>
+                
+                <div class="code-block">
+Modo Túnel:
+Original: [IP Header orig][TCP Header][Data]
+          
+Con ESP:  [IP Header new][ESP Header][IP Header orig][TCP Header][Data][ESP Trailer][ESP Auth]
+                         |<------------ Cifrado --------------->|
+          |<----------------- Autenticado ---------------------->|
+                </div>
+                
+                <div class="info-box">
+                    <h4>Elección de Modo</h4>
+                    <p><strong>Modo Transporte:</strong> Comunicación directa entre dos hosts que soportan IPsec, como conexión VPN cliente-servidor, o comunicación segura entre servidores específicos.</p>
+                    <p><strong>Modo Túnel:</strong> VPNs site-to-site entre redes corporativas, acceso remoto donde el cliente establece túnel con gateway, protección de tráfico entre sucursales, cualquier escenario donde hosts finales no implementan IPsec directamente.</p>
+                </div>
+                
+                <h3>Security Association (SA)</h3>
+                
+                <p>Una Security Association es una relación unidireccional entre dos entidades IPsec que define los parámetros de seguridad para proteger el tráfico. Cada SA se identifica únicamente por tres elementos:</p>
+                
+                <ul>
+                    <li><strong>Security Parameters Index (SPI):</strong> Identificador único de 32 bits elegido por el receptor</li>
+                    <li><strong>Dirección IP de destino:</strong> Dirección del endpoint receptor</li>
+                    <li><strong>Protocolo de seguridad:</strong> AH o ESP</li>
+                </ul>
+                
+                <p><strong>Contenido de una SA:</strong></p>
+                <ul>
+                    <li>Algoritmo de cifrado y claves (para ESP)</li>
+                    <li>Algoritmo de integridad/autenticación y claves</li>
+                    <li>Modo (transporte o túnel)</li>
+                    <li>Lifetime de la SA (tiempo o cantidad de datos)</li>
+                    <li>Número de secuencia actual (para anti-replay)</li>
+                    <li>Ventana de anti-replay</li>
+                </ul>
+                
+                <p><strong>Bases de Datos IPsec:</strong></p>
+                <ul>
+                    <li><strong>SAD (Security Association Database):</strong> Almacena todas las SAs activas con sus parámetros</li>
+                    <li><strong>SPD (Security Policy Database):</strong> Define qué tráfico debe ser protegido y cómo</li>
+                    <li><strong>PAD (Peer Authorization Database):</strong> Contiene información sobre peers autorizados</li>
+                </ul>
+                
+                <h3>Algoritmos Criptográficos en IPsec</h3>
+                
+                <p><strong>Algoritmos de Cifrado (ESP):</strong></p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Algoritmo</th>
+                            <th>Tamaño de Clave</th>
+                            <th>Estado/Recomendación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DES</td>
+                            <td>56 bits</td>
+                            <td>Obsoleto - NO USAR</td>
+                        </tr>
+                        <tr>
+                            <td>3DES</td>
+                            <td>168 bits</td>
+                            <td>Legado - Deprecado</td>
+                        </tr>
+                        <tr>
+                            <td>AES-CBC</td>
+                            <td>128, 192, 256 bits</td>
+                            <td>Aceptable</td>
+                        </tr>
+                        <tr>
+                            <td>AES-GCM</td>
+                            <td>128, 256 bits</td>
+                            <td>Recomendado (AEAD)</td>
+                        </tr>
+                        <tr>
+                            <td>ChaCha20-Poly1305</td>
+                            <td>256 bits</td>
+                            <td>Recomendado (AEAD)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p><strong>Algoritmos de Integridad/Autenticación:</strong></p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Algoritmo</th>
+                            <th>Longitud de Hash</th>
+                            <th>Recomendación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>HMAC-MD5</td>
+                            <td>128 bits</td>
+                            <td>Obsoleto - NO USAR</td>
+                        </tr>
+                        <tr>
+                            <td>HMAC-SHA1</td>
+                            <td>160 bits</td>
+                            <td>Legado - Evitar</td>
+                        </tr>
+                        <tr>
+                            <td>HMAC-SHA256</td>
+                            <td>256 bits</td>
+                            <td>Recomendado</td>
+                        </tr>
+                        <tr>
+                            <td>HMAC-SHA384</td>
+                            <td>384 bits</td>
+                            <td>Recomendado</td>
+                        </tr>
+                        <tr>
+                            <td>HMAC-SHA512</td>
+                            <td>512 bits</td>
+                            <td>Recomendado</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="warning-box">
+                    <h4>AEAD (Authenticated Encryption with Associated Data)</h4>
+                    <p>Algoritmos como AES-GCM y ChaCha20-Poly1305 son preferidos porque proporcionan cifrado y autenticación en una sola operación, resultando en mejor rendimiento y seguridad más robusta. Eliminan la posibilidad de configuraciones inseguras (como ESP sin autenticación) y simplifican la gestión de claves.</p>
+                </div>
+                
+                <h3>Mejoras de Seguridad que Proporciona IPsec</h3>
+                
+                <p><strong>1. Confidencialidad End-to-End:</strong></p>
+                <p>IPsec cifra todo el tráfico a nivel de red, protegiendo no solo las aplicaciones sino también información de protocolos de capas superiores. A diferencia de SSL/TLS que opera en capa de aplicación, IPsec es transparente para las aplicaciones, no requiere modificaciones en el software. Protege todo tipo de tráfico IP: TCP, UDP, ICMP, protocolos propietarios.</p>
+                
+                <p><strong>2. Protección contra Ataques Man-in-the-Middle:</strong></p>
+                <p>La autenticación mutua en IKE previene suplantación de identidad. El cifrado impide que atacantes lean o modifiquen datos interceptados. La verificación de integridad detecta cualquier alteración de paquetes en tránsito. Perfect Forward Secrecy (PFS) garantiza que comprometer una clave no expone sesiones pasadas o futuras.</p>
+                
+                <p><strong>3. Anti-Replay Protection:</strong></p>
+                <p>Cada paquete IPsec incluye un número de secuencia único que incrementa con cada paquete. El receptor mantiene una ventana deslizante (típicamente 64 o 128 paquetes) de números de secuencia aceptables. Paquetes con números de secuencia duplicados o fuera de ventana son descartados. Previene que atacantes capturen paquetes legítimos y los retransmitan posteriormente.</p>
+                
+                <p><strong>4. Protección de Identidad:</strong></p>
+                <p>En modo túnel, las direcciones IP reales de hosts internos quedan ocultas. Solo son visibles las direcciones de los gateways IPsec. Dificulta el reconocimiento de red y mapeo de topología interna. Agrega capa de privacidad adicional para comunicaciones corporativas.</p>
+                
+                <p><strong>5. Integridad Criptográfica:</strong></p>
+                <p>Los algoritmos HMAC proporcionan fuerte garantía de que los datos no han sido modificados. A diferencia de checksums simples como CRC, HMAC requiere clave secreta para generar o verificar el código. Resistente a ataques de modificación incluso por atacantes con capacidad computacional significativa.</p>
+                
+                <h3>Aplicaciones Comunes de IPsec</h3>
+                
+                <p><strong>VPN Site-to-Site:</strong></p>
+                <p>Conecta redes de oficinas o datacenters remotos sobre Internet. Los routers/firewalls en cada sitio establecen túnel IPsec permanente. Todo el tráfico entre las redes se cifra automáticamente al pasar por el túnel. Proporciona extensión segura de LAN sobre WAN pública.</p>
+                
+                <div class="code-block">
+! Ejemplo configuración IPsec Site-to-Site en Cisco IOS
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+ lifetime 28800
+
+crypto isakmp key MySecretKey address 203.0.113.2
+
+crypto ipsec transform-set STRONG-SET esp-aes 256 esp-sha256-hmac
+ mode tunnel
+
+access-list 100 permit ip 192.168.1.0 0.0.0.255 192.168.2.0 0.0.0.255
+
+crypto map SITE-TO-SITE 10 ipsec-isakmp
+ set peer 203.0.113.2
+ set transform-set STRONG-SET
+ match address 100
+ set pfs group14
+
+interface GigabitEthernet0/0
+ crypto map SITE-TO-SITE
+                </div>
+                
+                <p><strong>VPN de Acceso Remoto:</strong></p>
+                <p>Permite a empleados remotos conectarse de forma segura a la red corporativa. Clientes VPN en laptops/móviles establecen túneles IPsec con gateway corporativo. Proporciona acceso completo a recursos internos como si estuvieran en la oficina. Soporta autenticación robusta mediante certificados digitales o integración con Active Directory.</p>
+                
+                <p><strong>Protección de Tráfico IPv6:</strong></p>
+                <p>IPsec fue originalmente diseñado como componente obligatorio de IPv6. Aunque actualmente es opcional, muchas implementaciones IPv6 lo usan. Proporciona seguridad en redes donde IPv6 está desplegado pero la infraestructura de seguridad tradicional puede no ser compatible. Facilita migración segura a IPv6.</p>
+                
+                <p><strong>Secure Overlay Networks:</strong></p>
+                <p>Crea redes virtuales seguras sobre infraestructura compartida o no confiable. Múltiples clientes pueden compartir misma infraestructura física con aislamiento criptográfico. Usado en entornos cloud y multi-tenant para segmentación de seguridad.</p>
+                
+                <h3>Consideraciones de Implementación</h3>
+                
+                <p><strong>NAT Traversal (NAT-T):</strong></p>
+                <p>NAT modifica direcciones IP y puertos, lo que rompe la validación de integridad de IPsec. NAT-T encapsula paquetes ESP dentro de UDP (puerto 4500) para atravesar NAT. Añade overhead adicional pero permite IPsec funcionar detrás de NAT. Esencial para VPNs de acceso remoto desde ubicaciones con NAT.</p>
+                
+                <p><strong>Impacto en Rendimiento:</strong></p>
+                <p>El cifrado/descifrado consume recursos de CPU significativos. Aceleradores de hardware IPsec pueden mejorar rendimiento dramáticamente. Considerar throughput de cifrado al dimensionar VPN gateways. MTU debe ajustarse para acomodar overhead de IPsec (típicamente reducir 50-60 bytes).</p>
+                
+                <p><strong>Gestión de Claves:</strong></p>
+                <p>Pre-Shared Keys (PSK) son simples pero no escalan bien y tienen riesgos de seguridad. Certificados digitales (PKI) proporcionan mejor seguridad y escalabilidad. La rotación regular de claves es crucial para seguridad a largo plazo. IKEv2 facilita rekeying automático sin interrumpir conexiones.</p>
+                
+                <p><strong>Perfect Forward Secrecy (PFS):</strong></p>
+                <p>PFS genera nuevas claves para cada sesión usando intercambio DH adicional. Garantiza que comprometer una clave de sesión no expone otras sesiones. Añade overhead computacional pero mejora significativamente la seguridad. Recomendado para ambientes de alta seguridad.</p>
+                
+                <div class="code-block">
+! Habilitar PFS en crypto map
+crypto map SECURE-MAP 10 ipsec-isakmp
+ set peer 203.0.113.2
+ set transform-set STRONG-SET
+ set pfs group14  ! Habilita PFS con grupo DH 14
+ match address 100
+                </div>
+                
+                <h3>IPsec vs SSL/TLS VPN</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>IPsec VPN</th>
+                            <th>SSL/TLS VPN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Capa OSI</td>
+                            <td>Capa 3 (Red)</td>
+                            <td>Capa 4-7 (Sesión/Aplicación)</td>
+                        </tr>
+                        <tr>
+                            <td>Cliente requerido</td>
+                            <td>Sí, software dedicado</td>
+                            <td>No siempre (puede usar navegador)</td>
+                        </tr>
+                        <tr>
+                            <td>Transparencia aplicaciones</td>
+                            <td>Completa</td>
+                            <td>Variable, depende del modo</td>
+                        </tr>
+                        <tr>
+                            <td>Rendimiento</td>
+                            <td>Superior con aceleración HW</td>
+                            <td>Menor overhead, pero procesamiento en SW</td>
+                        </tr>
+                        <tr>
+                            <td>Compatibilidad firewall</td>
+                            <td>Puede requerir configuración</td>
+                            <td>Excelente (usa puerto 443)</td>
+                        </tr>
+                        <tr>
+                            <td>Control granular acceso</td>
+                            <td>Basado en red/subred</td>
+                            <td>Por aplicación/recurso</td>
+                        </tr>
+                        <tr>
+                            <td>Escenario ideal</td>
+                            <td>Site-to-site, acceso red completa</td>
+                            <td>Acceso remoto a apps específicas</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Seguridad Avanzada con IPsec</h3>
+                
+                <p><strong>Dead Peer Detection (DPD):</strong></p>
+                <p>Mecanismo para detectar cuando el peer remoto deja de responder. Envía mensajes keepalive periódicos o bajo demanda. Permite reestablecer túneles rápidamente tras fallas de conectividad. Reduce tiempo de convergencia en escenarios de alta disponibilidad.</p>
+                
+                <p><strong>IPsec en Alta Disponibilidad:</strong></p>
+                <p>Implementar redundancia con múltiples gateways IPsec usando VRRP o HSRP. Configurar túneles de respaldo con métricas de routing diferenciadas. Usar protocolos de routing dinámico (OSPF, BGP) sobre túneles IPsec para failover automático. Stateful failover para mantener sesiones activas durante conmutación.</p>
+                
+                <p><strong>Logging y Auditoría:</strong></p>
+                <p>Registrar todos los establecimientos y terminaciones de túneles IPsec. Monitorear intentos de autenticación fallidos que pueden indicar ataques. Alertar sobre anomalías como renegociaciones frecuentes o cambios en parámetros de seguridad. Mantener logs para análisis forense y cumplimiento regulatorio.</p>
+                
+                <div class="info-box">
+                    <h4>Mejores Prácticas de IPsec</h4>
+                    <ul>
+                        <li>Usar IKEv2 en lugar de IKEv1 para nuevas implementaciones</li>
+                        <li>Implementar certificados digitales (PKI) en lugar de PSK para ambientes de producción</li>
+                        <li>Habilitar PFS para todas las conexiones críticas</li>
+                        <li>Usar algoritmos AEAD (AES-GCM) cuando esté disponible</li>
+                        <li>Configurar grupos DH de al menos 2048 bits (grupo 14 o superior)</li>
+                        <li>Establecer lifetimes apropiados para SAs (no demasiado largos)</li>
+                        <li>Implementar DPD para detección rápida de fallas</li>
+                        <li>Monitorear y auditar todas las conexiones IPsec</li>
+                        <li>Mantener firmware y software IPsec actualizado</li>
+                        <li>Ajustar MTU apropiadamente para evitar fragmentación</li>
+                    </ul>
+                </div>
+                
+                <h3>Limitaciones y Consideraciones de IPsec</h3>
+                
+                <p><strong>Complejidad de Configuración:</strong></p>
+                <p>IPsec requiere configuración precisa de múltiples parámetros en ambos extremos. Los parámetros deben coincidir exactamente o la negociación falla. Troubleshooting puede ser complejo debido a la cantidad de componentes involucrados. Requiere conocimiento profundo de criptografía y networking.</p>
+                
+                <p><strong>Compatibilidad entre Vendors:</strong></p>
+                <p>Aunque IPsec es estándar, implementaciones de diferentes vendors pueden tener peculiaridades. Algunos algoritmos o características pueden no estar soportados por todos los equipos. Recomendable usar equipos del mismo vendor o realizar testing exhaustivo de interoperabilidad.</p>
+                
+                <p><strong>No Protege contra Amenazas Internas:</strong></p>
+                <p>IPsec protege el tráfico en tránsito pero no protege contra amenazas originadas dentro de la red protegida. Una vez que el tráfico es descifrado en el gateway, está expuesto en la red interna. Se requieren controles de seguridad adicionales (firewalls internos, segmentación, IDS/IPS) para defensa en profundidad.</p>
+                
+                <p><strong>No Inspección de Contenido:</strong></p>
+                <p>El tráfico cifrado no puede ser inspeccionado por firewalls de capa de aplicación, IPS, o sistemas anti-malware en tránsito. Esto puede crear un túnel "ciego" que bypasea controles de seguridad. Solución: descifrar en gateway confiable y aplicar controles antes de reenviar a destino final.</p>
+                
+                <div class="danger-box">
+                    <h4>Errores Comunes de Configuración IPsec</h4>
+                    <ul>
+                        <li><strong>Mismatch de parámetros:</strong> Algoritmos, modos o lifetimes que no coinciden entre peers</li>
+                        <li><strong>ACLs espejo incorrectas:</strong> ACL de interesting traffic debe ser espejo exacto en ambos lados</li>
+                        <li><strong>Problemas de routing:</strong> Tráfico no alcanza el túnel IPsec debido a routing incorrecto</li>
+                        <li><strong>MTU no ajustada:</strong> Causa fragmentación y problemas de rendimiento</li>
+                        <li><strong>NAT antes de IPsec:</strong> NAT debe ocurrir después de procesamiento IPsec, no antes</li>
+                        <li><strong>Usar algoritmos débiles:</strong> DES, 3DES, MD5 son inseguros y deben evitarse</li>
+                        <li><strong>No renovar certificados:</strong> Certificados expirados causan fallas de túnel</li>
+                    </ul>
+                </div>
+                
+                <h3>Futuro de IPsec</h3>
+                
+                <p>IPsec continúa evolucionando con nuevos estándares y mejoras:</p>
+                
+                <ul>
+                    <li><strong>Criptografía Post-Cuántica:</strong> Investigación activa en algoritmos resistentes a computación cuántica para proteger IPsec contra amenazas futuras</li>
+                    <li><strong>Optimizaciones para IoT:</strong> Variantes ligeras de IPsec para dispositivos con recursos limitados</li>
+                    <li><strong>Integración con SDN/NFV:</strong> IPsec como función de red virtualizada en arquitecturas cloud-native</li>
+                    <li><strong>Mejoras en rendimiento:</strong> Nuevos algoritmos AEAD más eficientes y soporte de hardware más amplio</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer" style="background: #2c3e50; color: white; text-align: center; padding: 20px; margin-top: 40px;">
+            <p>Capa de Red - Modelo OSI | Material Educativo Completo</p>
+        </div>
+    </div>
+    
+    <script>
+        const sections = [
+            'Fragmentación y Rendimiento',
+            'Amenazas de Seguridad',
+            'Protección contra IP Spoofing',
+            'IPsec'
+        ];
+        
+        const navButtons = document.getElementById('navButtons');
+        
+        sections.forEach((title, index) => {
+            const button = document.createElement('button');
+            button.textContent = title;
+            button.onclick = () => showSection(index + 1);
+            if (index === 0) button.classList.add('active');
+            navButtons.appendChild(button);
+        });
+        
+        function showSection(num) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            document.getElementById('section' + num).classList.add('active');
+            navButtons.children[num - 1].classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
+            
